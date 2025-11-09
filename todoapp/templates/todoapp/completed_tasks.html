@@ -1,0 +1,8 @@
+<h2>Completed Tasks</h2>
+<ul>
+  {% for task in tasks %}
+    <li>{{ task.title }}</li>
+  {% empty %}
+    <p>No completed tasks yet.</p>
+  {% endfor %}
+</ul>

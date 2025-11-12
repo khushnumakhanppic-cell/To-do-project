@@ -1,59 +1,175 @@
 body {
-    min-height: 100vh;
-    display: flex;
-    background-color: #f8f9fa;
+    background: linear-gradient(-45deg, #e0f7fa, #f1f8e9, #e8eaf6, #f3e5f5) !important;
+    background-size: 200% 200%;
+    animation: gradientBG 12s ease infinite;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
 }
-.sidebar {
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Sidebar */
+.sidebar1 {
     width: 250px;
-    background-color: #813ad1;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(0,0,0,0.1);
+    padding: 1.5rem 1rem;
+}
+
+.sidebar1 h4 {
+    font-weight: bold;
+    color: #0d6efd;
+    margin-bottom: 1rem;
+}
+
+.sidebar1 a {
+    display: flex;
+    align-items: center;
+    color: #333;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    margin-bottom: 6px;
+}
+
+.sidebar1 a:hover {
+    background: linear-gradient(90deg, #0d6efd, #6610f2);
+    color: white;
+    transform: translateX(4px);
+}
+
+/* Main content */
+.content1 {
+    margin-left: 270px;
+    padding: 2rem;
+}
+
+/* Welcome banner */
+.welcome-banner1 {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 15px;
+    backdrop-filter: blur(15px);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.welcome-banner1 h3 {
+    color: #343a40;
+    font-weight: 700;
+}
+
+/* Cards */
+.card-custom1 {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(15px);
+    transition: 0.4s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card-custom1:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.card-custom1 h5 {
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+/* Profile section in sidebar */
+.profile-box1 {
+    position: absolute;
+    bottom: 30px;
+    width: 85%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.profile-box1 img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #0d6efd;
+}
+
+.profile-box1 strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+.btn-logout1 {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 5px 15px;
+    transition: 0.3s;
+}
+
+.btn-logout1:hover {
+    background-color: #bb2d3b;
+}
+.sidebar2 {
+    width: 250px;
+    height: 100vh;
+    background-color: #0d6efd;
     color: white;
     display: flex;
     flex-direction: column;
-    padding: 20px 15px;
-    position: fixed;
-    height: 100vh;
-    min-height: 100vh;
+    justify-content: space-between;
 }
-.sidebar a {
-    color: white;
-    text-decoration: none;
-    padding: 10px;
-    border-radius: 8px;
-    display: block;
+.avatar-wrapper2 {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+.avatar-wrapper2 img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
     transition: 0.3s;
 }
-.sidebar a:hover {
-    background-color: rgba(255,255,255,0.2);
+.avatar-wrapper2:hover img {
+    opacity: 0.6;
 }
-.content {
-    margin-left: 260px;
-    padding: 30px;
-    flex: 1;
+.avatar-wrapper2::after {
+    content: "📷";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(13, 110, 253, 0.8);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
 }
-.sidebar .brand {
-    font-size: 1.3rem;
-    font-weight: bold;
-    margin-bottom: 30px;
+.avatar-wrapper2:hover::after {
+    opacity: 1;
 }
-.sidebar .bottom-links {
-    margin-top: auto;
+input[type="file"] {
+    display: none;
 }
-.sidebar .nav-link {
-    font-weight: 500;
-    border-radius: 8px;
-    margin-bottom: 5px;
-}
-
-.sidebar .nav-link.active,
-.sidebar .nav-link:hover {
-    background-color: #bc47d1;
-}
-
-.sidebar hr {
-    border-color: rgba(255, 255, 255, 0.2);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-

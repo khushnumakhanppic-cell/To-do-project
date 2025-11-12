@@ -9,7 +9,7 @@ from django.dispatch import receiver
 # ===========================
 class Task(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE) 
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=255)
     description = models.TextField(blank=True)  # Added description
     completed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -26,7 +26,7 @@ class Profile(models.Model):
     avatar = models.ImageField(upload_to='avatars/', default='default.jpg')
 
     def __str__(self):
-        return self.user.username
+        return f"{self.user.username}'s profile"
 
 # ===========================
 # Signals to create/save Profile automatically

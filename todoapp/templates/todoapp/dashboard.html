@@ -4,26 +4,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard</title>
+  <title>Dashboard | To-Do Manager</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'todoapp/style.css' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body class="bg-light">
 
 <div class="d-flex">
   <!-- Sidebar -->
-  <div class="sidebar d-flex flex-column p-3 text-white" style="width: 250px; height: 100vh; background-color: #0d6efd;">
-    <a href="#" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
-      <span class="fs-4 fw-bold">📝 To-Do Manager</span>
-    </a>
-    <hr>
-    <ul class="nav nav-pills flex-column mb-auto">
-      
-      <li><a href="{% url 'index' %}" class="nav-link text-white">🧾 My Tasks</a></li>
-      <li><a href="{% url 'completed_tasks' %}" class="nav-link text-white">✅ Completed Tasks</a></li>
-      <li><a href="{% url 'settings_page' %}" class="nav-link text-white">⚙️ Settings</a></li>
-    </ul>
-    <hr>
+  <div class="sidebar2 p-3">
+    <div>
+      <div class="text-center mb-4">
+        <!-- Avatar Upload -->
+        <form method="POST" enctype="multipart/form-data" id="avatarForm">
+          {% csrf_token %}
+          <div class="avatar-wrapper2" onclick="document.getElementById('avatarInput').click();">
+            {% if user.profile.avatar %}
+              <img id="avatarPreview" src="{{ user.profile.avatar.url }}" alt="Avatar">
+            {% else %}
+              <img id="avatarPreview" src="{% static 'todoapp/default.jpg' %}" alt="Default Avatar">
+            {% endif %}
+          </div>
+          <input type="file" id="avatarInput" name="avatar" accept="image/*" onchange="previewAvatar(event)">
+        </form>
+        <h5 class="mt-2 text-white">{{ user.username|capfirst }}</h5>
+      </div>
+
+      <hr class="text-white">
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li><a href="{% url 'add_task' %}" class="nav-link text-white"><i class="bi bi-plus-circle me-2"></i>Add Task</a></li>
+        <li><a href="{% url 'completed_tasks' %}" class="nav-link text-white"><i class="bi bi-check-circle me-2"></i>Completed</a></li>
+        <li><a href="{% url 'settings_page' %}" class="nav-link text-white"><i class="bi bi-gear me-2"></i>Settings</a></li>
+      </ul>
+    </div>
+
     <div class="dropdown">
       <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
         <strong>{{ user.username }}</strong>
@@ -34,12 +49,13 @@
     </div>
   </div>
 
-  <!-- Dashboard Content -->
+  <!-- Main Dashboard Content -->
   <div class="flex-grow-1 p-4">
     <div class="container">
       <h2 class="fw-bold text-primary mb-4">Welcome, {{ user.username }} 👋</h2>
 
-      <div class="row g-4">
+      <!-- Task Statistics -->
+      <div class="row g-4 mb-5">
         <div class="col-md-4">
           <div class="card shadow-sm border-0 text-center">
             <div class="card-body">
@@ -48,7 +64,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-md-4">
           <div class="card shadow-sm border-0 text-center">
             <div class="card-body">
@@ -57,7 +72,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-md-4">
           <div class="card shadow-sm border-0 text-center">
             <div class="card-body">
@@ -68,25 +82,59 @@
         </div>
       </div>
 
-      <hr class="my-5">
+      
+      <!-- Task List -->
+      <div class="row g-4">
+        {% for task in tasks %}
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 p-3">
+            {% if task.image %}
+              <img src="{{ task.image.url }}" class="img-fluid rounded mb-3" alt="{{ task.title }}">
+            {% endif %}
+            <h5>{{ task.title }}</h5>
+            <p class="text-muted">{{ task.description }}</p>
+            {% if task.completed %}
+              <span class="badge bg-success">Completed</span>
+            {% else %}
+               <a href="{% url 'attend_task' task.id %}" class="btn btn-warning btn-sm">Attend Task</a>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+          <p class="text-center text-muted">No tasks yet. Add one above!</p>
+        {% endfor %}
+      </div>
 
+      <!-- Account Info -->
+      <hr class="my-5">
       <div class="card shadow-sm border-0">
         <div class="card-body">
-            <h4 class="fw-bold text-primary mb-3">Your Account Info</h4>
-            <p><strong>Username:</strong> {{ user.username }}</p>
-            <p><strong>Email:</strong> {{ user.email }}</p>
-            <p><strong>Member since:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
+          <h4 class="fw-bold text-primary mb-3">Your Account Info</h4>
+          <p><strong>Username:</strong> {{ user.username }}</p>
+          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p><strong>Member since:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
 
-            <div class="mt-4 d-flex gap-2">
-                <a href="{% url 'change_password' %}" class="btn btn-primary btn-sm">Change Password</a>
-                <a href="{% url 'upload_avatar' %}" class="btn btn-secondary btn-sm">Change Avatar</a>
-            </div>
+          <div class="mt-3">
+            <a href="{% url 'change_password' %}" class="btn btn-primary btn-sm">Change Password</a>
+          </div>
+        </div>
       </div>
+
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function previewAvatar(event) {
+    const reader = new FileReader();
+    reader.onload = function() {
+      document.getElementById('avatarPreview').src = reader.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+    document.getElementById('avatarForm').submit();
+  }
+</script>
+
 </body>
 </html>
-

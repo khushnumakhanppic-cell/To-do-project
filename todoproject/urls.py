@@ -26,9 +26,10 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('todoapp.urls')),
-    path('', views.index, name='index'),
+    path('', views.home, name='home'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('add-task/', views.add_task, name='add_task'),
+    path('attend-task/<int:task_id>/', views.attend_task, name='attend_task'),
     path('delete/<int:task_id>/', views.delete_task, name='delete_task'),
     path('toggle/<int:task_id>/', views.toggle_task, name='toggle_task'),
     path('completed/', views.completed_tasks, name='completed_tasks'),
@@ -46,3 +47,4 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

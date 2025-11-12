@@ -18,7 +18,7 @@ from .forms import CustomPasswordChangeForm
 # ---------------- HOME / TASKS ---------------- #
 
 @login_required
-def index(request):
+def home(request):
     tasks = Task.objects.filter(user=request.user).order_by('-created_at')
 
     if request.method == "POST":
@@ -27,11 +27,11 @@ def index(request):
             new_task = form.save(commit=False)
             new_task.user = request.user
             new_task.save()
-            return redirect('index')
+            return redirect('home')
     else:
         form = TaskForm()
 
-    return render(request, 'todoapp/index.html', {'tasks': tasks, 'form': form})
+    return render(request, 'todoapp/home.html', {'tasks': tasks, 'form': form})
 
 @login_required
 def add_task(request):
@@ -51,7 +51,7 @@ def add_task(request):
 def delete_task(request, task_id):
     task = Task.objects.get(id=task_id, user=request.user)
     task.delete()
-    return redirect('index')
+    return redirect('home')
 
 
 @login_required
@@ -59,42 +59,80 @@ def toggle_task(request, task_id):
     task = Task.objects.get(id=task_id, user=request.user)
     task.completed = not task.completed
     task.save()
-    return redirect('index')
+    return redirect('home')
 
 @login_required
 def dashboard(request):
     user = request.user
 
-    tasks = Task.objects.filter(user=user)
+    # ✅ Handle Avatar Upload
+    if request.method == 'POST' and 'avatar' in request.FILES:
+        profile = request.user.profile
+        profile.avatar = request.FILES['avatar']
+        profile.save()
+        messages.success(request, "Profile picture updated successfully!")
+        return redirect('dashboard')
 
-    if request.method == 'POST':
-        form = TaskForm(request.POST)
+    # ✅ Handle Task Form Submission
+    if request.method == 'POST' and 'avatar' not in request.FILES:
+        form = TaskForm(request.POST, request.FILES)
         if form.is_valid():
             task = form.save(commit=False)
             task.user = user
             task.save()
+            messages.success(request, "Task added successfully!")
             return redirect('dashboard')
     else:
         form = TaskForm()
 
-    total_tasks = Task.objects.filter(user=user).count()
-    completed_tasks = Task.objects.filter(user=user, completed=True).count()
-    pending_tasks = total_tasks - completed_tasks
+    # ✅ Fetch Tasks
+    tasks = Task.objects.filter(user=user)
+    completed_tasks = tasks.filter(completed=True)
+    pending_tasks = tasks.filter(completed=False)
+
+    # ✅ Task Stats
+    total_tasks = tasks.count()
+    completed_count = completed_tasks.count()
+    pending_count = pending_tasks.count()
 
     context = {
         'user': user,
         'form': form,
         'tasks': tasks,
-        'total_tasks': total_tasks,
         'completed_tasks': completed_tasks,
         'pending_tasks': pending_tasks,
+        'total_tasks': total_tasks,
+        'completed_tasks': completed_tasks.count,
+        'pending_tasks': pending_tasks.count,
     }
     return render(request, 'todoapp/dashboard.html', context)
 
 @login_required
 def completed_tasks(request):
-    tasks = Task.objects.filter(user=request.user, completed=True)
-    return render(request, 'todoapp/completed_tasks.html', {'tasks': tasks})
+    filter_type = request.GET.get('filter', 'completed')
+
+    if filter_type == 'pending':
+        tasks = Task.objects.filter(user=request.user, completed=False)
+        title = "Pending Tasks"
+    else:
+        tasks = Task.objects.filter(user=request.user, completed=True)
+        title = "Completed Tasks"
+
+    return render(request, 'todoapp/completed_tasks.html', {
+        'tasks': tasks,
+        'title': title,
+    })
+
+@login_required
+def attend_task(request, task_id):
+    task = get_object_or_404(Task, id=task_id, user=request.user)
+    
+    if request.method == 'POST':
+        task.completed = True
+        task.save()
+        return redirect('dashboard')  # Redirect back after marking complete
+
+    return render(request, 'todoapp/attend_task.html', {'task': task}) 
 
 @login_required
 def settings_page(request):
@@ -163,7 +201,7 @@ def login_view(request):
 
             login(request, user)
             messages.success(request, f"Welcome {user.username}!")
-            return redirect('index')
+            return redirect('home')
         else:
             messages.error(request, "Invalid username or password.")
 
